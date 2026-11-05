@@ -15,19 +15,16 @@ pub struct Solution;
 
 impl Solution {
     pub fn reverse_list(head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
-        let mut previous: Option<Box<ListNode>> = None;
+        let mut previous = None;
         let mut pointer = head;
-        loop {
-            match pointer {
-                None => break,
-                Some(mut node) => {
-                    let temporary = node.next;
-                    node.next = previous;
-                    previous = Some(node);
-                    pointer = temporary;
-                }
-            }
+
+        while let Some(mut node) = pointer {
+            let next = node.next;
+            node.next = previous;
+            previous = Some(node);
+            pointer = next;
         }
+
         previous
     }
 }

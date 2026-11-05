@@ -23,18 +23,31 @@ struct Solution;
 
 impl Solution {
     pub fn is_valid_bst(root: Option<Rc<RefCell<TreeNode>>>) -> bool {
-        Self::validate_dfs(root, i32::MIN, i32::MAX)
+        Self::inner(&root, &mut None)
     }
 
-    fn validate_dfs(root: Option<Rc<RefCell<TreeNode>>>, minimum: i32, maximum: i32) -> bool {
-        let Some(node) = root else {
+    fn inner(optional_node: &Option<Rc<RefCell<TreeNode>>>, minimum: &mut Option<i32>) -> bool {
+        let Some(reference) = optional_node else {
             return true;
         };
-        let node = node.borrow();
+        let node = reference.borrow();
 
-        node.val > minimum
-            && node.val < maximum
-            && Self::validate_dfs(node.left.clone(), minimum, node.val)
-            && Self::validate_dfs(node.right.clone(), node.val, maximum)
+        if !Self::inner(&node.left, minimum) {
+            return false;
+        };
+
+        if let Some(i) = *minimum
+            && node.val <= i
+        {
+            return false;
+        };
+
+        *minimum = Some(node.val);
+
+        if !Self::inner(&node.right, minimum) {
+            return false;
+        };
+
+        true
     }
 }
