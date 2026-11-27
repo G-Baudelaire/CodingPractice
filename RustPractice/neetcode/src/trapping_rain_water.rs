@@ -1,35 +1,31 @@
-use std::cmp::{max, min};
+use std::{
+    cmp::{max, min},
+    iter::zip,
+};
 
 pub struct Solution;
 
+// TODO: Re-implement in O(1) space.
 impl Solution {
     pub fn trap(height: Vec<i32>) -> i32 {
-        let maximum_closure = |accumulated: &mut i32, &x| {
-            *accumulated = max(*accumulated, x);
-            Some(*accumulated)
-        };
-        let left_maxes: Vec<i32> = height.iter().scan(0, maximum_closure).collect();
-        let mut right_maxes: Vec<i32> = height.iter().rev().scan(0, maximum_closure).collect();
-        println!("{:?}", left_maxes);
-        println!("{:?}", right_maxes);
-        right_maxes.reverse();
+        let mut left_maximum = vec![0; height.len()];
+        let mut right_maximum = vec![0; height.len()];
 
-        let mut output = vec![0; height.len()];
-        for (index, &h) in height.iter().enumerate() {
-            let left_max = if index == 0 { 0 } else { left_maxes[index - 1] };
-            let final_index = height.len() - 1;
-            let right_max = if index == final_index {
-                0
-            } else {
-                right_maxes[index + 1]
-            };
-
-            let shortest_wall = min(left_max, right_max);
-            let water_trapped = max(0, shortest_wall - h);
-            output[index] = water_trapped;
+        for i in 0..height.len() - 1 {
+            left_maximum[i + 1] = max(left_maximum[i], height[i]);
         }
 
-        println!("{:?}", output);
-        output.iter().sum()
+        for i in (0..height.len() - 1).rev() {
+            right_maximum[i - 1] = max(right_maximum[i], height[i]);
+        }
+
+        let mut result = 0;
+        for (h, (left, right)) in zip(height, zip(left_maximum, right_maximum)) {
+            let shortest_wall = min(left, right);
+            let trapped_water = max(0, shortest_wall - h);
+            result += trapped_water;
+        }
+
+        result
     }
 }

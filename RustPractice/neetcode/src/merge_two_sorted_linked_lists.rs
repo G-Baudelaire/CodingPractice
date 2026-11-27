@@ -13,31 +13,61 @@ impl ListNode {
 
 pub struct Solution;
 
+// TODO: Re-implement this by hand so I understand it.
+// impl Solution {
+//     pub fn merge_two_lists(
+//         list1: Option<Box<ListNode>>,
+//         list2: Option<Box<ListNode>>,
+//     ) -> Option<Box<ListNode>> {
+//         let mut sentinel = Box::new(ListNode::new(0));
+//         let mut pointer = &mut sentinel;
+//
+//         let mut list1 = list1;
+//         let mut list2 = list2;
+//
+//         while let (Some(node1), Some(node2)) = (&list1, &list2) {
+//             let smaller = if node1.val <= node2.val {
+//                 &mut list1
+//             } else {
+//                 &mut list2
+//             };
+//             let mut node = smaller.take().unwrap();
+//             *smaller = node.next.take();
+//             pointer.next = Some(node);
+//             pointer = pointer.next.as_mut().unwrap();
+//         }
+//
+//         pointer.next = list1.or(list2);
+//         sentinel.next
+//     }
+// }
+//
+
 impl Solution {
     pub fn merge_two_lists(
         list1: Option<Box<ListNode>>,
         list2: Option<Box<ListNode>>,
     ) -> Option<Box<ListNode>> {
+        let mut sentinel = Box::new(ListNode::new(0));
+        let mut pointer = &mut sentinel;
+
         let mut list1 = list1;
         let mut list2 = list2;
-        let mut dummy = Box::new(ListNode::new(0));
-        let mut tail = &mut dummy;
-        while list1.is_some() && list2.is_some() {
-            let take_first = list1.as_ref().unwrap().val <= list2.as_ref().unwrap().val;
-            let mut node = if take_first {
-                let mut node = list1.take().unwrap();
-                list1 = node.next.take();
-                node
+
+        while let (Some(node1), Some(node2)) = (&list1, &list2) {
+            let smaller = if node1.val <= node2.val {
+                &mut list1
             } else {
-                let mut node = list2.take().unwrap();
-                list2 = node.next.take();
-                node
+                &mut list2
             };
-            node.next = None;
-            tail.next = Some(node);
-            tail = tail.next.as_mut().unwrap();
+
+            let mut node = smaller.take().unwrap();
+            *smaller = node.next.take();
+            pointer.next = Some(node);
+            pointer = pointer.next.as_mut().unwrap();
         }
-        tail.next = list1.or(list2);
-        dummy.next
+
+        pointer.next = list1.or(list2);
+        sentinel.next
     }
 }
