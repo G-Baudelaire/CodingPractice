@@ -34,6 +34,7 @@ pub mod maximum_depth_of_binary_tree;
 pub mod merge_two_sorted_linked_lists;
 pub mod min_cost_climbing_stairs;
 pub mod min_stack;
+pub mod non_cyclical_number;
 pub mod number_of_islands;
 pub mod permutation_in_string;
 pub mod permutations;
